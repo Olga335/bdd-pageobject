@@ -18,38 +18,24 @@ public class DashboardPage {
     }
 
     public int getCardBalance(int index) {
-        SelenideElement card = cards.get(index).shouldBe(Condition.visible);
+        // Извлекаем текст карточки
+        String text = cards.get(index).shouldBe(Condition.visible).getText();
+        return extractBalance(text);
+    }
 
-        String cardText = card.getText();
-        String[] lines = cardText.split("\n");
-
-        String balanceStr = "";
-        // Ищем строку, где есть цифры и их меньше 16 (то есть это не номер карты, а баланс)
-        for (String line : lines) {
-            String digits = line.replaceAll("[^0-9]", "");
-            if (!digits.isEmpty() && digits.length() < 16) {
-                balanceStr = digits;
-                break;
-            }
-        }
-
-        // Если не нашли по строкам, берем все цифры и отрезаем 16 цифр номера карты
-        if (balanceStr.isEmpty()) {
-            String allDigits = cardText.replaceAll("[^0-9]", "");
-            if (allDigits.length() >= 16) {
-                balanceStr = allDigits.substring(16);
-            }
-        }
-
-        // ВОТ ЭТОТ RETURN БЫЛ ПОТЕРЯН
-        return Integer.parseInt(balanceStr);
+    // Простая и надежная реализация из инструкции
+    private int extractBalance(String text) {
+        String balanceStart = "баланс: ";
+        String balanceFinish = " р.";
+        int start = text.indexOf(balanceStart);
+        int finish = text.indexOf(balanceFinish);
+        String value = text.substring(start + balanceStart.length(), finish);
+        // Убираем пробелы, которые могут быть в сумме (например, "10 000" -> "10000")
+        return Integer.parseInt(value.replaceAll("\\s", ""));
     }
 
     public TransferPage clickTopUpButton(int index) {
-        // Ждем, пока кнопка появится, и кликаем
-        cards.get(index).$("[data-test-id='action-deposit']")
-                .shouldBe(Condition.visible, Duration.ofSeconds(10))
-                .click();
+        cards.get(index).$("[data-test-id='action-deposit']").click();
         return new TransferPage();
     }
 }
