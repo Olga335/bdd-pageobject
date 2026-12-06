@@ -14,19 +14,10 @@ public class LoginPage {
     private final SelenideElement loginButton = $("[data-test-id='action-login']");
 
     public VerificationPage validLogin(DataHelper.AuthInfo info) {
-        // Ждем, пока поле логина точно появится и станет доступным для ввода
         loginField.shouldBe(Condition.visible, Duration.ofSeconds(10));
-
-        // Вводим логин
         loginField.setValue(info.getLogin());
-
-        // Ждем, пока поле пароля появится и станет доступным
         passwordField.shouldBe(Condition.visible, Duration.ofSeconds(10));
-
-        // Вводим пароль
         passwordField.setValue(info.getPassword());
-
-        // Ждем, пока кнопка станет видимой (на всякий случай) и кликаем
         loginButton.shouldBe(Condition.visible, Duration.ofSeconds(10)).click();
 
         return new VerificationPage();

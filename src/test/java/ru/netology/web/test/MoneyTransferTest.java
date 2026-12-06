@@ -1,6 +1,5 @@
 package ru.netology.web.test;
 
-import com.codeborne.selenide.Configuration;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import ru.netology.web.data.DataHelper;
@@ -10,6 +9,7 @@ import ru.netology.web.page.TransferPage;
 
 import static com.codeborne.selenide.Selenide.open;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class MoneyTransferTest {
 
@@ -19,7 +19,6 @@ public class MoneyTransferTest {
 
     @BeforeEach
     void setUp() {
-        Configuration.timeout = 15000;
         open("http://localhost:9999");
         LoginPage loginPage = new LoginPage();
         dashboardPage = loginPage.validLogin(authInfo).validVerify(code);
@@ -33,7 +32,6 @@ public class MoneyTransferTest {
         int amount = 1000;
 
         TransferPage transferPage = dashboardPage.clickTopUpButton(0);
-        // Используем DataHelper для получения номера карты
         dashboardPage = transferPage.makeTransfer(String.valueOf(amount), DataHelper.getSecondCardNumber());
 
         int afterFirst = dashboardPage.getCardBalance(0);
@@ -51,13 +49,35 @@ public class MoneyTransferTest {
         int amount = 500;
 
         TransferPage transferPage = dashboardPage.clickTopUpButton(1);
-        // Используем DataHelper для получения номера карты
         dashboardPage = transferPage.makeTransfer(String.valueOf(amount), DataHelper.getFirstCardNumber());
 
         int afterFirst = dashboardPage.getCardBalance(0);
         int afterSecond = dashboardPage.getCardBalance(1);
 
-        assertEquals(beforeFirst - amount, afterFirst);
-        assertEquals(beforeSecond + amount, afterSecond);
+        assertEquals(beforeFirst - amount, afterFirst, "Баланс первой карты должен уменьшиться");
+        assertEquals(beforeSecond + amount, afterSecond, "Баланс второй карты должен увеличиться");
+    }
+
+    @Test
+    void shouldNotAllowNegativeBalance() {
+        int beforeFirst = dashboardPage.getCardBalance(0);
+        int beforeSecond = dashboardPage.getCardBalance(1);
+
+        int amount = 100_000;
+
+        TransferPage transferPage = dashboardPage.clickTopUpButton(0);
+        transferPage.makeTransfer(String.valueOf(amount), DataHelper.getSecondCardNumber());
+
+        try {
+            int afterFirst = dashboardPage.getCardBalance(0);
+            int afterSecond = dashboardPage.getCardBalance(1);
+
+            assertEquals(beforeFirst, afterFirst, "Баланс первой карты не должен меняться при ошибке");
+            assertEquals(beforeSecond, afterSecond, "Баланс второй карты не должен меняться при ошибке");
+            assertTrue(afterSecond >= 0, "Баланс не может быть отрицательным");
+        } catch (Exception e) {
+
+            throw new AssertionError("Операция с превышением баланса не была корректно обработана", e);
+        }
     }
 }
