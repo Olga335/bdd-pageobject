@@ -68,16 +68,11 @@ public class MoneyTransferTest {
         TransferPage transferPage = dashboardPage.clickTopUpButton(0);
         transferPage.makeTransfer(String.valueOf(amount), DataHelper.getSecondCardNumber());
 
-        try {
-            int afterFirst = dashboardPage.getCardBalance(0);
-            int afterSecond = dashboardPage.getCardBalance(1);
+        int afterFirst = dashboardPage.getCardBalance(0);
+        int afterSecond = dashboardPage.getCardBalance(1);
 
-            assertEquals(beforeFirst, afterFirst, "Баланс первой карты не должен меняться при ошибке");
-            assertEquals(beforeSecond, afterSecond, "Баланс второй карты не должен меняться при ошибке");
-            assertTrue(afterSecond >= 0, "Баланс не может быть отрицательным");
-        } catch (Exception e) {
-
-            throw new AssertionError("Операция с превышением баланса не была корректно обработана", e);
-        }
+        assertEquals(beforeFirst, afterFirst, "Баланс первой карты не должен меняться при ошибке");
+        assertEquals(beforeSecond, afterSecond, "Баланс второй карты не должен меняться при ошибке");
+        assertTrue(afterSecond >= 0, "Баланс не может быть отрицательным");
     }
 }

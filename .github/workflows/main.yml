@@ -23,9 +23,7 @@ jobs:
         run: chmod +x gradlew
 
       - name: Start SUT
-        run: |
-          nohup java -jar artifacts/app-ibank-build-for-testers.jar &
-          # sleep 10 - убрали
+        run: nohup java -jar artifacts/app-ibank-build-for-testers.jar &
+
       - name: Run tests
-        run: ./gradlew test --info
-    # Шаг Upload test report убрали
+        run: ./gradlew test -Dselenide.headless=true --info
